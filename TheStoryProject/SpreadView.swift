@@ -90,6 +90,17 @@ private struct RightPage: View {
                     .padding(.top, 12)
                 }
 
+                // Fragment material — formerly the invisible-hotspot
+                // content, now surfaced on the right page per brief §9.
+                // Rendered as plain margin text for now; proper annotation
+                // primitives (post-its, handwriting, polaroid frames) ship
+                // in §11 step 4.
+                let fragments = Fragments.forNode(node.id)
+                if !fragments.isEmpty {
+                    MarginsSection(fragments: fragments)
+                        .padding(.top, 28)
+                }
+
                 Spacer(minLength: 32)
             }
             .padding(.leading, 44)   // inner gutter toward the spine
@@ -120,6 +131,94 @@ private struct QAPair: View {
                 .font(.system(size: 15, weight: .regular, design: .serif))
                 .foregroundColor(BookPalette.ink.opacity(0.92))
                 .lineSpacing(7)
+        }
+    }
+}
+
+// MARK: - Margins Section
+// Groups all fragment material for a node under a thin divider with
+// an "IN THE MARGINS" label — visible placeholder for the annotation
+// system. When §11 step 4 lands, fragments get anchored to specific
+// text via post-it / underline / polaroid primitives and this section
+// goes away.
+
+private struct MarginsSection: View {
+    let fragments: [MemoryFragment]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 10) {
+                Rectangle()
+                    .fill(BookPalette.inkMuted.opacity(0.35))
+                    .frame(width: 28, height: 0.5)
+                Text("IN THE MARGINS")
+                    .font(.system(size: 9, weight: .regular, design: .serif))
+                    .tracking(3)
+                    .foregroundColor(BookPalette.inkMuted.opacity(0.85))
+                Rectangle()
+                    .fill(BookPalette.inkMuted.opacity(0.35))
+                    .frame(height: 0.5)
+            }
+
+            ForEach(fragments) { fragment in
+                FragmentRow(fragment: fragment)
+            }
+        }
+    }
+}
+
+// MARK: - Fragment Row
+// One fragment rendered as titled margin text. Thoughts are italicized;
+// photos show the image if one is bundled in Assets; all use a small
+// type marker to differentiate.
+
+private struct FragmentRow: View {
+    let fragment: MemoryFragment
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                typeMarker
+                Text(fragment.title)
+                    .font(.system(size: 12, weight: .semibold, design: .serif))
+                    .foregroundColor(BookPalette.inkSoft)
+            }
+
+            if let imageName = fragment.imageName {
+                Image(imageName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 180)
+                    .cornerRadius(2)
+                    .padding(.leading, 18)
+                    .padding(.vertical, 4)
+            }
+
+            Text(fragment.body)
+                .font(.system(size: 14, weight: .regular, design: .serif))
+                .italic(fragment.type == .thought)
+                .foregroundColor(BookPalette.ink.opacity(0.88))
+                .lineSpacing(6)
+                .padding(.leading, 18)
+        }
+    }
+
+    @ViewBuilder
+    private var typeMarker: some View {
+        switch fragment.type {
+        case .thought:
+            Text("✎")
+                .font(.system(size: 11, weight: .regular, design: .serif))
+                .foregroundColor(Color(red: 0.45, green: 0.30, blue: 0.55).opacity(0.75))
+        case .photo:
+            Text("◱")
+                .font(.system(size: 11, weight: .regular, design: .serif))
+                .foregroundColor(Color(red: 0.30, green: 0.45, blue: 0.60).opacity(0.75))
+        case .fragment:
+            Circle()
+                .fill(BookPalette.accent.opacity(0.6))
+                .frame(width: 5, height: 5)
+                .padding(.bottom, 2)
         }
     }
 }

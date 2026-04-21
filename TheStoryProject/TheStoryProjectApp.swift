@@ -13,8 +13,12 @@ struct TheStoryProjectApp: App {
         WindowGroup {
             #if canImport(UIKit)
             // Primary target: iPadOS book with page-curl navigation.
+            // Full immersion: no status bar, no home indicator, no
+            // multitasking overlay bar.
             BookView()
                 .ignoresSafeArea()
+                .statusBarHidden(true)
+                .persistentSystemOverlays(.hidden)
             #else
             // macOS target is retired per PROJECT_BRIEF §2. Kept as a
             // fallback so the multiplatform build still produces a
