@@ -1,13 +1,14 @@
 import SwiftUI
 
-// MARK: - Fifty More Years Scene (Node 13)
-// Deep space — the ending, two figures, stars, weight
-struct FiftyMoreYearsSceneView: View {
+// MARK: - Ending Scene (Node 12)
+// Deep space — two figures walking forward into the unknown, not looking back
+struct EndingSceneView: View {
     let selectedChoice: Int?
 
     var body: some View {
         Canvas { context, size in
             drawSpace(context: context, size: size)
+            drawTerrain(context: context, size: size)
             drawHorizon(context: context, size: size)
             drawFigures(context: context, size: size)
             drawStars(context: context, size: size)
@@ -21,30 +22,79 @@ struct FiftyMoreYearsSceneView: View {
         context.fill(bg, with: .color(Color(red: 0.01, green: 0.02, blue: 0.05)))
     }
 
+    func drawTerrain(context: GraphicsContext, size: CGSize) {
+        let w = size.width; let h = size.height
+
+        // Alien terrain — unfamiliar, forward-looking
+        var ground = Path()
+        ground.move(to: CGPoint(x: 0, y: h * 0.78))
+        ground.addQuadCurve(to: CGPoint(x: w * 0.30, y: h * 0.76),
+                            control: CGPoint(x: w * 0.15, y: h * 0.80))
+        ground.addQuadCurve(to: CGPoint(x: w * 0.60, y: h * 0.78),
+                            control: CGPoint(x: w * 0.45, y: h * 0.74))
+        ground.addQuadCurve(to: CGPoint(x: w, y: h * 0.76),
+                            control: CGPoint(x: w * 0.80, y: h * 0.80))
+        ground.addLine(to: CGPoint(x: w, y: h))
+        ground.addLine(to: CGPoint(x: 0, y: h))
+        context.fill(ground, with: .color(Color(red: 0.06, green: 0.06, blue: 0.10)))
+
+        // Subtle terrain texture
+        for i in 0..<8 {
+            var ridge = Path()
+            let ry = h * 0.80 + Double(i) * h * 0.025
+            ridge.move(to: CGPoint(x: Double(i) * w * 0.05, y: ry))
+            ridge.addQuadCurve(to: CGPoint(x: Double(i) * w * 0.05 + w * 0.30, y: ry + 2),
+                               control: CGPoint(x: Double(i) * w * 0.05 + w * 0.15, y: ry - 3))
+            context.stroke(ridge, with: .color(Color(red: 0.12, green: 0.12, blue: 0.18).opacity(0.15)), lineWidth: 0.5)
+        }
+
+        // Footprints leading forward — two sets, diverging slightly then converging
+        for i in stride(from: 0.0, through: 8.0, by: 1.0) {
+            let dist = i / 8.0
+            let y = h * 0.78 + (1 - dist) * h * 0.15
+            let spreadL = (1 - dist) * 8
+            let spreadR = (1 - dist) * 8
+            let cx = w * 0.50
+            let scale = 0.3 + dist * 0.7
+
+            // Left footprint
+            var fpL = Path()
+            fpL.addEllipse(in: CGRect(x: cx - spreadL - 3 * scale, y: y,
+                                       width: 3 * scale, height: 2 * scale))
+            context.fill(fpL, with: .color(Color(red: 0.18, green: 0.16, blue: 0.25).opacity(0.12 * scale)))
+
+            // Right footprint
+            var fpR = Path()
+            fpR.addEllipse(in: CGRect(x: cx + spreadR, y: y - 4 * scale,
+                                       width: 3 * scale, height: 2 * scale))
+            context.fill(fpR, with: .color(Color(red: 0.18, green: 0.16, blue: 0.25).opacity(0.12 * scale)))
+        }
+    }
+
     func drawHorizon(context: GraphicsContext, size: CGSize) {
         let w = size.width; let h = size.height
 
-        // Faint horizon glow — dawn or dusk, ambiguous, forward-looking
+        // Bright unknown ahead — something luminous on the horizon
         var horizonGlow = Path()
-        horizonGlow.addEllipse(in: CGRect(x: w * 0.20, y: h * 0.60, width: w * 0.60, height: h * 0.30))
-        context.fill(horizonGlow, with: .color(Color(red: 0.15, green: 0.12, blue: 0.30).opacity(0.12)))
+        horizonGlow.addEllipse(in: CGRect(x: w * 0.25, y: h * 0.58, width: w * 0.50, height: h * 0.25))
+        context.fill(horizonGlow, with: .color(Color(red: 0.20, green: 0.18, blue: 0.40).opacity(0.12)))
 
         var innerGlow = Path()
-        innerGlow.addEllipse(in: CGRect(x: w * 0.35, y: h * 0.68, width: w * 0.30, height: h * 0.15))
-        context.fill(innerGlow, with: .color(Color(red: 0.25, green: 0.20, blue: 0.45).opacity(0.08)))
+        innerGlow.addEllipse(in: CGRect(x: w * 0.38, y: h * 0.65, width: w * 0.24, height: h * 0.12))
+        context.fill(innerGlow, with: .color(Color(red: 0.30, green: 0.28, blue: 0.55).opacity(0.08)))
 
-        // Horizon line
+        // Horizon line — barely there
         var horizon = Path()
-        horizon.move(to: CGPoint(x: 0, y: h * 0.78))
-        horizon.addLine(to: CGPoint(x: w, y: h * 0.78))
-        context.stroke(horizon, with: .color(Color(red: 0.20, green: 0.18, blue: 0.35).opacity(0.10)), lineWidth: 0.5)
+        horizon.move(to: CGPoint(x: 0, y: h * 0.76))
+        horizon.addLine(to: CGPoint(x: w, y: h * 0.76))
+        context.stroke(horizon, with: .color(Color(red: 0.25, green: 0.22, blue: 0.40).opacity(0.08)), lineWidth: 0.5)
     }
 
     func drawFigures(context: GraphicsContext, size: CGSize) {
         let w = size.width; let h = size.height
 
-        // Two figures — close, facing the horizon together
-        // Slightly larger than Safety scene — this is the final image
+        // Two figures — walking FORWARD, away from camera, into the horizon
+        // Seen from behind — facing the unknown together
         let himX = w * 0.46
         let herX = w * 0.54
 
@@ -83,7 +133,6 @@ struct FiftyMoreYearsSceneView: View {
         context.fill(herTorso, with: .color(Color(red: 0.26, green: 0.20, blue: 0.35)))
 
         var herHead = Path()
-        // Leaning toward him
         herHead.addEllipse(in: CGRect(x: herX - 7, y: h * 0.39, width: 13, height: 15))
         context.fill(herHead, with: .color(Color(red: 0.55, green: 0.44, blue: 0.34)))
 
@@ -101,12 +150,17 @@ struct FiftyMoreYearsSceneView: View {
         arm.addQuadCurve(to: CGPoint(x: herX - 2, y: h * 0.50),
                          control: CGPoint(x: (himX + herX) / 2, y: h * 0.47))
         context.stroke(arm, with: .color(Color(red: 0.38, green: 0.30, blue: 0.45).opacity(0.6)), lineWidth: 2.5)
+
+        // Hands connected
+        var hands = Path()
+        hands.move(to: CGPoint(x: himX + 4, y: h * 0.74))
+        hands.addLine(to: CGPoint(x: herX - 3, y: h * 0.74))
+        context.stroke(hands, with: .color(Color(red: 0.45, green: 0.38, blue: 0.50).opacity(0.4)), lineWidth: 2)
     }
 
     func drawStars(context: GraphicsContext, size: CGSize) {
         let w = size.width; let h = size.height
 
-        // Even denser starfield — the universe around them
         let stars: [(Double, Double, Double, Double)] = [
             (0.03, 0.04, 1.0, 0.6), (0.08, 0.15, 1.3, 0.8), (0.14, 0.06, 0.8, 0.5),
             (0.10, 0.28, 1.1, 0.4), (0.20, 0.10, 0.9, 0.7), (0.18, 0.35, 1.2, 0.5),
@@ -127,13 +181,12 @@ struct FiftyMoreYearsSceneView: View {
             context.fill(s, with: .color(.white.opacity(op)))
         }
 
-        // One brighter star — above them, slightly off-center
+        // One brighter star on the horizon — what's ahead
         var bright = Path()
-        bright.addEllipse(in: CGRect(x: w * 0.52, y: h * 0.18, width: 2.5, height: 2.5))
+        bright.addEllipse(in: CGRect(x: w * 0.50 - 1.5, y: h * 0.68, width: 3, height: 3))
         context.fill(bright, with: .color(.white.opacity(0.9)))
-        // Glow around it
         var brightGlow = Path()
-        brightGlow.addEllipse(in: CGRect(x: w * 0.52 - 6, y: h * 0.18 - 6, width: 15, height: 15))
-        context.fill(brightGlow, with: .color(.white.opacity(0.08)))
+        brightGlow.addEllipse(in: CGRect(x: w * 0.50 - 8, y: h * 0.68 - 8, width: 18, height: 18))
+        context.fill(brightGlow, with: .color(.white.opacity(0.06)))
     }
 }

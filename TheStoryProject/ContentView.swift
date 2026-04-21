@@ -33,8 +33,55 @@ struct ContentView: View {
                 .transition(.opacity)
                 .zIndex(10)
             }
+
+            VStack {
+                Spacer()
+                HStack(spacing: 16) {
+                    Button("← Back") { devBack() }
+                    Text(devLabel)
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Color.red.opacity(0.85))
+                        .cornerRadius(4)
+                    Button("Forward →") { devForward() }
+                }
+                .padding(10)
+                .background(Color.black.opacity(0.6))
+                .cornerRadius(8)
+                .padding(.bottom, 12)
+            }
+            .zIndex(100)
         }
         .frame(minWidth: 800, minHeight: 640)
+    }
+
+    var devLabel: String {
+        if discovery.show2108 {
+            return "REMOVE ME — 2108 (secret)"
+        }
+        let title = Story.nodes[currentNodeIndex].title
+        return "REMOVE ME — Node \(currentNodeIndex): \(title)"
+    }
+
+    func devBack() {
+        discovery.dismiss()
+        if discovery.show2108 {
+            discovery.show2108 = false
+            return
+        }
+        if currentNodeIndex > 0 { currentNodeIndex -= 1 }
+    }
+
+    func devForward() {
+        discovery.dismiss()
+        if discovery.show2108 { return }
+        if currentNodeIndex < Story.nodes.count - 1 {
+            currentNodeIndex += 1
+        } else {
+            discovery.show2108 = true
+        }
     }
 
     func advanceToNextNode() {
