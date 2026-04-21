@@ -11,7 +11,16 @@ import SwiftUI
 struct TheStoryProjectApp: App {
     var body: some Scene {
         WindowGroup {
+            #if canImport(UIKit)
+            // Primary target: iPadOS book with page-curl navigation.
+            BookView()
+                .ignoresSafeArea()
+            #else
+            // macOS target is retired per PROJECT_BRIEF §2. Kept as a
+            // fallback so the multiplatform build still produces a
+            // usable binary until macOS is dropped from the target list.
             ContentView()
+            #endif
         }
     }
 }
