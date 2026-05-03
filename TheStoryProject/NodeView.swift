@@ -41,6 +41,30 @@ struct NodeView: View {
                 )
                 .environmentObject(discovery)
             }
+
+            // DEV: progress marker — remove before shipping
+            if [4, 7, 8, 13].contains(node.id) {
+                VStack {
+                    HStack {
+                        Spacer()
+                        Text("DONE")
+                            .font(.system(size: 48, weight: .black, design: .rounded))
+                            .foregroundColor(.red)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 8)
+                            .background(Color.white.opacity(0.85))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .stroke(Color.red, lineWidth: 4)
+                            )
+                            .rotationEffect(.degrees(-12))
+                            .padding(.top, 24)
+                            .padding(.trailing, 24)
+                    }
+                    Spacer()
+                }
+                .allowsHitTesting(false)
+            }
         }
         .onAppear {
             selectedChoice = nil

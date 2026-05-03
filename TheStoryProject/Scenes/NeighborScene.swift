@@ -8,5 +8,6 @@ struct NeighborSceneView: View {
     var body: some View {
         Image("NeighborScene")
             .resizable()
+            .scaledToFit()
     }
 }

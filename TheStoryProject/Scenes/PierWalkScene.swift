@@ -8,5 +8,6 @@ struct PierWalkSceneView: View {
     var body: some View {
         Image("PierWalkScene")
             .resizable()
+            .scaledToFit()
     }
 }

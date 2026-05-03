@@ -9,5 +9,6 @@ struct ShikiSceneView: View {
     var body: some View {
         Image("ShikiScene")
             .resizable()
+            .scaledToFit()
     }
 }

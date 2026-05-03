@@ -8,5 +8,6 @@ struct GazeboSceneView: View {
     var body: some View {
         Image("GazeboScene")
             .resizable()
+            .scaledToFit()
     }
 }

@@ -8,5 +8,6 @@ struct PorchSceneView: View {
     var body: some View {
         Image("PorchScene")
             .resizable()
+            .scaledToFit()
     }
 }

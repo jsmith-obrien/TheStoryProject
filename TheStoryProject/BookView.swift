@@ -1,27 +1,38 @@
 import SwiftUI
 
 // MARK: - Book View
-// UIPageViewController(.pageCurl) wrapped for SwiftUI.
-// Per brief §5: real paper-curl geometry, page-content texture on the
-// curling surface. The curl is UIKit's; the page contents are ours.
+// UIPageViewController(.pageCurl) wrapped for SwiftUI. Per brief §5: real
+// paper-curl geometry; the curl is UIKit's, the page contents are ours.
 //
-// Guarded with #if canImport(UIKit) so this file compiles cleanly on
-// macOS / Vision until the macOS target is removed from the project.
+// Page index mapping:
+//   0 – Story.nodes.count-1   →  SpreadHostingController   (story spreads)
+//   Story.nodes.count         →  EndOfBookSentinelController
+//
+// When the page curl lands on the sentinel, viewDidAppear fires
+// AppState.reachBackCover(), which rotates the device to portrait and
+// swaps the root view to BackCoverView. The sentinel is only briefly
+// visible — long enough for the curl to complete, then the screen swaps.
 
 #if canImport(UIKit)
 
 import UIKit
 
 struct BookView: UIViewControllerRepresentable {
-    func makeCoordinator() -> Coordinator { Coordinator() }
+    @EnvironmentObject var appState: AppState
+    @EnvironmentObject var discovery: DiscoveryState
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(appState: appState, discovery: discovery)
+    }
 
     func makeUIViewController(context: Context) -> UIPageViewController {
-        let pvc = UIPageViewController(
+        let pvc = BookPageController(
             transitionStyle: .pageCurl,
             navigationOrientation: .horizontal,
             options: nil
         )
         pvc.dataSource = context.coordinator
+        pvc.delegate = context.coordinator
         pvc.view.backgroundColor = UIColor(BookPalette.paperDeep)
 
         let initial = context.coordinator.spreadController(for: 0)
@@ -29,25 +40,46 @@ struct BookView: UIViewControllerRepresentable {
         return pvc
     }
 
-    func updateUIViewController(_ uiViewController: UIPageViewController, context: Context) {
-        // Static book — no external state drives page changes.
-    }
+    func updateUIViewController(_ uiViewController: UIPageViewController, context: Context) {}
 
-    // MARK: - Coordinator (UIPageViewControllerDataSource)
+    // MARK: - Coordinator
 
-    final class Coordinator: NSObject, UIPageViewControllerDataSource {
-        private var cache: [Int: SpreadHostingController] = [:]
+    final class Coordinator: NSObject, UIPageViewControllerDataSource, UIPageViewControllerDelegate {
+        let appState: AppState
+        let discovery: DiscoveryState
+        private var spreadCache: [Int: SpreadHostingController] = [:]
+        private var sentinelCache: EndOfBookSentinelController?
+
+        init(appState: AppState, discovery: DiscoveryState) {
+            self.appState = appState
+            self.discovery = discovery
+        }
 
         func spreadController(for index: Int) -> SpreadHostingController {
-            if let existing = cache[index] { return existing }
+            if let existing = spreadCache[index] { return existing }
             let node = Story.nodes[index]
-            let host = SpreadHostingController(index: index, rootView: SpreadView(node: node))
-            cache[index] = host
+            let host = SpreadHostingController(
+                index: index,
+                rootView: SpreadView(node: node).environmentObject(discovery)
+            )
+            spreadCache[index] = host
             return host
         }
 
+        func sentinelController() -> EndOfBookSentinelController {
+            if let existing = sentinelCache { return existing }
+            let host = EndOfBookSentinelController(appState: appState)
+            sentinelCache = host
+            return host
+        }
+
+        // MARK: Data Source
+
         func pageViewController(_ pageViewController: UIPageViewController,
                                 viewControllerBefore viewController: UIViewController) -> UIViewController? {
+            if viewController is EndOfBookSentinelController {
+                return spreadController(for: Story.nodes.count - 1)
+            }
             guard let current = viewController as? SpreadHostingController else { return nil }
             let prev = current.index - 1
             guard prev >= 0 else { return nil }
@@ -56,28 +88,97 @@ struct BookView: UIViewControllerRepresentable {
 
         func pageViewController(_ pageViewController: UIPageViewController,
                                 viewControllerAfter viewController: UIViewController) -> UIViewController? {
+            if viewController is EndOfBookSentinelController { return nil }
             guard let current = viewController as? SpreadHostingController else { return nil }
             let next = current.index + 1
-            guard next < Story.nodes.count else { return nil }
-            return spreadController(for: next)
+            if next < Story.nodes.count {
+                return spreadController(for: next)
+            }
+            return sentinelController()
         }
     }
 }
 
 // MARK: - Spread Hosting Controller
-// UIHostingController subclass that remembers its spread index so the
-// data source can compute neighbors without fragile view-tag tricks.
 
-final class SpreadHostingController: UIHostingController<SpreadView> {
+final class SpreadHostingController: UIHostingController<AnyView> {
     let index: Int
 
-    init(index: Int, rootView: SpreadView) {
+    init(index: Int, rootView: some View) {
         self.index = index
-        super.init(rootView: rootView)
+        super.init(rootView: AnyView(rootView))
     }
 
     @MainActor required dynamic init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(BookPalette.paperDeep)
+        self.safeAreaRegions = []
+    }
+
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+}
+
+// MARK: - End of Book Sentinel
+// A thin "the end" page that lives at index Story.nodes.count.
+// Once the user curls to it and the curl animation finishes, this
+// controller's viewDidAppear fires — and at that moment we trigger
+// the rotation + swap to BackCoverView.
+
+final class EndOfBookSentinelController: UIHostingController<AnyView> {
+    private let appState: AppState
+    private var hasFired = false
+
+    init(appState: AppState) {
+        self.appState = appState
+        super.init(rootView: AnyView(EndOfBookSentinelView()))
+    }
+
+    @MainActor required dynamic init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(BookPalette.paperDeep)
+        self.safeAreaRegions = []
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !hasFired else { return }
+        hasFired = true
+        // Brief beat to let the curl finish landing, then transition.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            self?.appState.reachBackCover()
+        }
+    }
+
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+}
+
+private struct EndOfBookSentinelView: View {
+    var body: some View {
+        ZStack {
+            BookPalette.paper.ignoresSafeArea()
+            Text("the end.")
+                .font(.system(size: 22, weight: .light, design: .serif))
+                .italic()
+                .tracking(3)
+                .foregroundColor(BookPalette.inkMuted.opacity(0.65))
+        }
+    }
+}
+
+// MARK: - Book Page Controller
+
+final class BookPageController: UIPageViewController {
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+    override var childForHomeIndicatorAutoHidden: UIViewController? {
+        viewControllers?.first
     }
 }
 

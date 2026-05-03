@@ -285,10 +285,6 @@ struct Story {
                 StoryChoice(
                     text: "What was she thinking?",
                     response: "The whole wedding, start to finish. She was already there. She's always been good at that."
-                ),
-                StoryChoice(
-                    text: "The wood in the water.",
-                    response: "A piece of driftwood, floating past the pier. Later that night Patrick lifted a plank from The Chill Room at The Old Toad — emblazoned 5/11/08, a gift to remember for all time. They still have it."
                 )
             ],
             theme: .tealRain

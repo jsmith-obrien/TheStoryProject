@@ -45,6 +45,24 @@ class DiscoveryState: ObservableObject {
     @Published var showingFragment: Bool = false
     @Published var show2108: Bool = false
 
+    // Back cover persistence
+    @Published var drOBrienHighScore: Int = UserDefaults.standard.integer(forKey: "drOBrienHighScore")
+    @Published var hiddenLinksFound: Set<String> = Set(
+        (UserDefaults.standard.array(forKey: "hiddenLinksFound") as? [String]) ?? []
+    )
+
+    func updateDrOBrienHighScore(_ score: Int) {
+        guard score > drOBrienHighScore else { return }
+        drOBrienHighScore = score
+        UserDefaults.standard.set(score, forKey: "drOBrienHighScore")
+    }
+
+    func markHiddenLinkFound(_ id: String) {
+        guard !hiddenLinksFound.contains(id) else { return }
+        hiddenLinksFound.insert(id)
+        UserDefaults.standard.set(Array(hiddenLinksFound), forKey: "hiddenLinksFound")
+    }
+
     var photosFound: [String] { discoveredFragments.filter { id in
         Fragments.find(id)?.type == .photo
     }.sorted() }
@@ -88,27 +106,6 @@ struct Fragments {
         // ─── NODE 0: THE PORCH ───
 
         MemoryFragment(
-            id: "porch_cigarette",
-            title: "The Cigarette",
-            body: "He'd been meaning to quit. Standing here, talking too long, not going inside — this wasn't helping. He was okay with that.",
-            nodeId: 0,
-            hint: "the cigarette"
-        ),
-        MemoryFragment(
-            id: "porch_window",
-            title: "The Window",
-            body: "Their roommate was inside. Watching TV. Completely unaware that everything was changing twelve feet away.",
-            nodeId: 0,
-            hint: "the window"
-        ),
-        MemoryFragment(
-            id: "porch_light",
-            title: "The Light",
-            body: "The porch bulb had been blown since they moved in. Someone finally fixed it that week. He's always thought about that. Small things.",
-            nodeId: 0,
-            hint: "the porch light"
-        ),
-        MemoryFragment(
             id: "porch_thought",
             title: "What I Was Thinking",
             body: "We both smoked. That part was real. But we didn't need to every time. Or for that long. We just weren't going inside.",
@@ -118,8 +115,8 @@ struct Fragments {
         ),
         MemoryFragment(
             id: "porch_photo",
-            title: "The Excuse",
-            body: "Sorry I ate your Special K and blamed it on the fat guy in the basement :(",
+            title: "",
+            body: "",
             nodeId: 0,
             hint: "a hidden photo",
             type: .photo,
@@ -138,11 +135,12 @@ struct Fragments {
         ),
         MemoryFragment(
             id: "house_photo",
-            title: "Subtle",
-            body: "Subtle.",
+            title: "sorry",
+            body: "Sorry I ate your Special K and blamed it on the fat guy in the basement",
             nodeId: 1,
             hint: "a hidden photo",
-            type: .photo
+            type: .photo,
+            imageName: "HousePhoto"
         ),
         MemoryFragment(
             id: "house_familyguy",
@@ -164,11 +162,12 @@ struct Fragments {
         ),
         MemoryFragment(
             id: "kitchen_photo",
-            title: "No Words Needed",
-            body: "We never talked about it. We didn't have to.",
+            title: "falafel",
+            body: "Rabbit Food",
             nodeId: 2,
             hint: "a hidden photo",
-            type: .photo
+            type: .photo,
+            imageName: "KitchenPhoto"
         ),
 
         // ─── NODE 3: THE HALLWAY ───
@@ -210,15 +209,8 @@ struct Fragments {
             imageName: "ShikiPhoto"
         ),
         MemoryFragment(
-            id: "shiki_roman",
-            title: "Roman",
-            body: "My old boss. Dear friend. Took me to Shiki more times than I can count. He's the reason I knew the place existed. I never told her that. Not until much later.",
-            nodeId: 4,
-            hint: "how he knew the place"
-        ),
-        MemoryFragment(
             id: "shiki_spicytuna",
-            title: "The Spicy Tuna",
+            title: "Her favorite roll?",
             body: "She loved the spicy tuna. Kept going back to it. Still orders it first, every time, seventeen years later.",
             nodeId: 4,
             hint: "what she kept ordering"
@@ -259,16 +251,9 @@ struct Fragments {
             body: "She's already at the sidewalk. GO.",
             nodeId: 6,
             hint: "a hidden photo",
-            type: .photo
+            type: .photo,
+            imageName: "NeighborPhoto"
         ),
-        MemoryFragment(
-            id: "neighbor_record",
-            title: "The Record",
-            body: "Their personal best was eleven seconds from car door to second floor landing. She had the key out before they hit the sidewalk. He still considers this one of their finest achievements.",
-            nodeId: 6,
-            hint: "the stairwell"
-        ),
-
         // ─── NODE 7: THE GAZEBO ───
 
         MemoryFragment(
@@ -281,8 +266,8 @@ struct Fragments {
         ),
         MemoryFragment(
             id: "gazebo_photo",
-            title: "The Pier",
-            body: "It was drizzling when we walked out. It was not drizzling when we walked back.",
+            title: "The Gazebo",
+            body: "Where she said yes.",
             nodeId: 7,
             hint: "a hidden photo",
             type: .photo,
@@ -313,6 +298,15 @@ struct Fragments {
             nodeId: 8,
             hint: "something adrift"
         ),
+        MemoryFragment(
+            id: "walkback_photo",
+            title: "The Pier",
+            body: "It was drizzling when we walked out. It was not drizzling when we walked back.",
+            nodeId: 8,
+            hint: "a hidden photo",
+            type: .photo,
+            imageName: "WalkBackPhoto"
+        ),
 
         // ─── NODE 9: THE FIRST HOUSE ───
 
@@ -324,21 +318,6 @@ struct Fragments {
             hint: "his thought",
             type: .thought
         ),
-        MemoryFragment(
-            id: "firsthouse_hearts",
-            title: "Her Face",
-            body: "Pure joy. Not nervous, not hedging — she had already moved in, in her head. He watched her and thought: she believes this is going to work.",
-            nodeId: 9,
-            hint: "her reaction"
-        ),
-        MemoryFragment(
-            id: "firsthouse_gift",
-            title: "What She Gave Him",
-            body: "Stability. The thing he'd never had a full year of. She handed him a life he couldn't have bought himself, and trusted him to grow into it. He's never forgotten that.",
-            nodeId: 9,
-            hint: "the gift"
-        ),
-
         // ─── NODE 10: THE PRINCESS ───
 
         MemoryFragment(
@@ -365,14 +344,6 @@ struct Fragments {
             hint: "the dress",
             type: .thought
         ),
-        MemoryFragment(
-            id: "princess_bease",
-            title: "Bease",
-            body: "Her sister Ariel. It took time. She accepted him before he expected it — before he deserved it, maybe. When she came to stay and help with Audrey it just felt different. Family showing up. He calls her Bease now. She lets him.",
-            nodeId: 10,
-            hint: "something in the crowd"
-        ),
-
         // ─── NODE 11: THE HARD CHAPTER ───
 
         MemoryFragment(
@@ -412,11 +383,12 @@ struct Fragments {
         ),
         MemoryFragment(
             id: "kids_audrey_photo",
-            title: "Two Lines",
-            body: "After eighteen months. Two lines.",
+            title: "Audrey",
+            body: "",
             nodeId: 12,
             hint: "Audrey's photo",
-            type: .photo
+            type: .photo,
+            imageName: "KidsAudreyPhoto"
         ),
         MemoryFragment(
             id: "kids_miles_thought",
@@ -428,20 +400,13 @@ struct Fragments {
         ),
         MemoryFragment(
             id: "kids_miles_photo",
-            title: "That Was Fast",
-            body: "That was fast.",
+            title: "Miles",
+            body: "",
             nodeId: 12,
             hint: "Miles's photo",
-            type: .photo
+            type: .photo,
+            imageName: "KidsMilesPhoto"
         ),
-        MemoryFragment(
-            id: "kids_watching",
-            title: "The Thing She Does",
-            body: "When one of the kids is struggling, she doesn't fix it right away. She sits down to their level. Physically. Gets low. Stays there. He has watched this from doorways more times than she knows. It gets him every time.",
-            nodeId: 12,
-            hint: "something she does"
-        ),
-
         // ─── NODE 13: SAINT PAUL ───
 
         MemoryFragment(
@@ -453,19 +418,29 @@ struct Fragments {
             type: .thought
         ),
         MemoryFragment(
-            id: "saintpaul_photo",
-            title: "The Fence",
-            body: "We don't actually have one. But she asked.",
-            nodeId: 13,
-            hint: "a hidden photo",
-            type: .photo
-        ),
-        MemoryFragment(
             id: "saintpaul_dog",
             title: ".4 kid",
-            body: ".4 kid",
+            body: "Worf",
             nodeId: 13,
             hint: "the dog"
+        ),
+        MemoryFragment(
+            id: "saintpaul_fieldwood",
+            title: "Fieldwood",
+            body: "",
+            nodeId: 13,
+            hint: "a hidden photo",
+            type: .photo,
+            imageName: "SaintPaulFieldwood"
+        ),
+        MemoryFragment(
+            id: "saintpaul_oneta",
+            title: "Oneta",
+            body: "",
+            nodeId: 13,
+            hint: "a hidden photo",
+            type: .photo,
+            imageName: "SaintPaulOneta"
         ),
 
         // ─── NODE 14: INVERNESS ───
@@ -479,12 +454,22 @@ struct Fragments {
             type: .thought
         ),
         MemoryFragment(
-            id: "inverness_photo",
-            title: "Five Thousand Miles",
-            body: "Five thousand miles from home. Didn't matter.",
+            id: "inverness_photo_a",
+            title: "",
+            body: "",
             nodeId: 14,
             hint: "a hidden photo",
-            type: .photo
+            type: .photo,
+            imageName: "InvernessPhotoA"
+        ),
+        MemoryFragment(
+            id: "inverness_photo_b",
+            title: "",
+            body: "",
+            nodeId: 14,
+            hint: "a hidden photo",
+            type: .photo,
+            imageName: "InvernessPhotoB"
         ),
 
         // ─── NODE 15: THE ENDING ───
@@ -588,12 +573,14 @@ struct Hotspots {
         ],
         13: [
             Hotspot(id: "saintpaul_thought", xRatio: 0.50, yRatio: 0.12, radius: 28, fragmentId: "saintpaul_thought"),
-            Hotspot(id: "saintpaul_photo",   xRatio: 0.14, yRatio: 0.82, radius: 22, fragmentId: "saintpaul_photo"),
             Hotspot(id: "saintpaul_dog",     xRatio: 0.61, yRatio: 0.70, radius: 22, fragmentId: "saintpaul_dog"),
+            Hotspot(id: "saintpaul_fieldwood", xRatio: 0.30, yRatio: 0.30, radius: 22, fragmentId: "saintpaul_fieldwood"),
+            Hotspot(id: "saintpaul_oneta",     xRatio: 0.78, yRatio: 0.30, radius: 22, fragmentId: "saintpaul_oneta"),
         ],
         14: [
-            Hotspot(id: "inverness_thought", xRatio: 0.45, yRatio: 0.50, radius: 30, fragmentId: "inverness_thought"),
-            Hotspot(id: "inverness_photo",   xRatio: 0.65, yRatio: 0.30, radius: 22, fragmentId: "inverness_photo"),
+            Hotspot(id: "inverness_thought",   xRatio: 0.45, yRatio: 0.50, radius: 30, fragmentId: "inverness_thought"),
+            Hotspot(id: "inverness_photo_a",   xRatio: 0.65, yRatio: 0.30, radius: 22, fragmentId: "inverness_photo_a"),
+            Hotspot(id: "inverness_photo_b",   xRatio: 0.25, yRatio: 0.30, radius: 22, fragmentId: "inverness_photo_b"),
         ],
         15: [
             Hotspot(id: "ending_thought",    xRatio: 0.50, yRatio: 0.50, radius: 30, fragmentId: "ending_thought"),
