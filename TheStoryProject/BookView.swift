@@ -49,6 +49,7 @@ struct BookView: UIViewControllerRepresentable {
         let discovery: DiscoveryState
         private var spreadCache: [Int: SpreadHostingController] = [:]
         private var sentinelCache: EndOfBookSentinelController?
+        private var frontSentinelCache: FrontCoverSentinelController?
 
         init(appState: AppState, discovery: DiscoveryState) {
             self.appState = appState
@@ -73,6 +74,13 @@ struct BookView: UIViewControllerRepresentable {
             return host
         }
 
+        func frontSentinelController() -> FrontCoverSentinelController {
+            if let existing = frontSentinelCache { return existing }
+            let host = FrontCoverSentinelController(appState: appState)
+            frontSentinelCache = host
+            return host
+        }
+
         // MARK: Data Source
 
         func pageViewController(_ pageViewController: UIPageViewController,
@@ -80,15 +88,21 @@ struct BookView: UIViewControllerRepresentable {
             if viewController is EndOfBookSentinelController {
                 return spreadController(for: Story.nodes.count - 1)
             }
+            if viewController is FrontCoverSentinelController { return nil }
             guard let current = viewController as? SpreadHostingController else { return nil }
             let prev = current.index - 1
-            guard prev >= 0 else { return nil }
+            // Curling back past the first spread lands on the front sentinel,
+            // which returns to the title (mirrors the end-of-book sentinel).
+            guard prev >= 0 else { return frontSentinelController() }
             return spreadController(for: prev)
         }
 
         func pageViewController(_ pageViewController: UIPageViewController,
                                 viewControllerAfter viewController: UIViewController) -> UIViewController? {
             if viewController is EndOfBookSentinelController { return nil }
+            if viewController is FrontCoverSentinelController {
+                return spreadController(for: 0)
+            }
             guard let current = viewController as? SpreadHostingController else { return nil }
             let next = current.index + 1
             if next < Story.nodes.count {
@@ -170,6 +184,50 @@ private struct EndOfBookSentinelView: View {
                 .tracking(3)
                 .foregroundColor(BookPalette.inkMuted.opacity(0.65))
         }
+    }
+}
+
+// MARK: - Front Cover Sentinel
+// Mirror of EndOfBookSentinelController at the front: a thin flyleaf page
+// before spread 0. Curling back onto it fires AppState.returnToFrontCover(),
+// rotating back to portrait and swapping the root view to FrontCoverView —
+// so swiping back from the first spread returns to the title.
+
+final class FrontCoverSentinelController: UIHostingController<AnyView> {
+    private let appState: AppState
+    private var hasFired = false
+
+    init(appState: AppState) {
+        self.appState = appState
+        super.init(rootView: AnyView(FrontSentinelView()))
+    }
+
+    @MainActor required dynamic init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(BookPalette.paperDeep)
+        self.safeAreaRegions = []
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard !hasFired else { return }
+        hasFired = true
+        // Brief beat to let the curl finish landing, then transition.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            self?.appState.returnToFrontCover()
+        }
+    }
+
+    override var prefersHomeIndicatorAutoHidden: Bool { true }
+}
+
+private struct FrontSentinelView: View {
+    var body: some View {
+        BookPalette.paper.ignoresSafeArea()
     }
 }
 

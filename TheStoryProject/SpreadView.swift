@@ -112,30 +112,6 @@ struct SpreadView: View {
 
                 CornerVignettes()
                     .allowsHitTesting(false)
-
-                // DEV: progress marker — remove before shipping
-                if [0, 1, 2, 4, 6, 7, 8, 12, 13, 14].contains(node.id) {
-                    VStack {
-                        HStack {
-                            Spacer()
-                            Text("DONE")
-                                .font(.system(size: 56, weight: .black, design: .rounded))
-                                .foregroundColor(.red)
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 10)
-                                .background(Color.white.opacity(0.88))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 8)
-                                        .stroke(Color.red, lineWidth: 4)
-                                )
-                                .rotationEffect(.degrees(-12))
-                                .padding(.top, 32)
-                                .padding(.trailing, 40)
-                        }
-                        Spacer()
-                    }
-                    .allowsHitTesting(false)
-                }
             }
             .background(BookPalette.paperDeep.ignoresSafeArea())
         }
@@ -664,7 +640,7 @@ private struct AnnotatedBody: View {
     private func proseColumn(config: NodeAnnotation) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(buildAnchoredProse(config: config))
-                .font(.system(size: 16, weight: .regular, design: .serif))
+                .font(.system(size: 19, weight: .regular, design: .serif))
                 .foregroundColor(BookPalette.inkSoft)
                 .lineSpacing(8)
                 .environment(\.openURL, OpenURLAction { url in
@@ -680,7 +656,7 @@ private struct AnnotatedBody: View {
 
             if let id = expandedFragmentId, let frag = Fragments.find(id) {
                 Text(frag.body)
-                    .font(.system(size: 14, weight: .regular, design: .serif))
+                    .font(.system(size: 16, weight: .regular, design: .serif))
                     .italic()
                     .foregroundColor(BookPalette.ink.opacity(0.85))
                     .lineSpacing(6)
@@ -754,7 +730,7 @@ private struct MarginNote: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .regular, design: .rounded))
+            .font(.system(size: 17, weight: .regular, design: .rounded))
             .italic()
             .foregroundColor(isPlaceholder
                 ? BookPalette.inkMuted.opacity(0.45)
@@ -848,7 +824,7 @@ private struct QAPair: View {
         VStack(alignment: .leading, spacing: 8) {
             Button(action: reveal) {
                 Text(question)
-                    .font(.system(size: 14, weight: .regular, design: .serif))
+                    .font(.system(size: 16, weight: .regular, design: .serif))
                     .italic()
                     .foregroundColor(BookPalette.inkMuted)
                     .underline(!revealed, color: BookPalette.inkMuted.opacity(0.4))
@@ -861,7 +837,7 @@ private struct QAPair: View {
 
             if revealed {
                 Text(answer)
-                    .font(.system(size: 15, weight: .regular, design: .serif))
+                    .font(.system(size: 17, weight: .regular, design: .serif))
                     .foregroundColor(BookPalette.ink.opacity(0.92))
                     .lineSpacing(7)
                     .transition(.opacity.combined(with: .move(edge: .top)))
@@ -892,7 +868,7 @@ private struct PhotoRevealPair: View {
         VStack(alignment: .leading, spacing: 12) {
             Button(action: reveal) {
                 Text(question)
-                    .font(.system(size: 14, weight: .regular, design: .serif))
+                    .font(.system(size: 16, weight: .regular, design: .serif))
                     .italic()
                     .foregroundColor(BookPalette.inkMuted)
                     .underline(!revealed, color: BookPalette.inkMuted.opacity(0.4))
@@ -922,7 +898,7 @@ private struct PhotoRevealPair: View {
 
                     if !fragment.body.isEmpty {
                         Text(fragment.body)
-                            .font(.system(size: 15, weight: .regular, design: .serif))
+                            .font(.system(size: 17, weight: .regular, design: .serif))
                             .foregroundColor(BookPalette.ink.opacity(0.92))
                             .lineSpacing(7)
                     }

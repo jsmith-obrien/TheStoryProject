@@ -7,11 +7,11 @@ import UIKit
 // fullScreenCover from BackCoverView. Drives a DrOBrienGame.
 //
 // Controls:
-//   - Drag horizontally on the board to slide the active pill
-//   - Tap the board to rotate clockwise
-//   - Two-finger tap to rotate counter-clockwise
-//   - Swipe down hard to slam the pill (hard drop)
-//   - Plus chunky LCARS buttons on the left for everything you'd want
+//   - On-screen 8-bit gamepad across the bottom: D-pad (left/right/down,
+//     up inert) on the left, SLAM + PAUSE in the middle, two round
+//     rotate buttons on the right. D-pad auto-repeats while held.
+//   - Board gestures still work too: drag to slide, tap to rotate CW,
+//     two-finger tap to rotate CCW, hard swipe down to slam.
 //
 // onClose(finalScore:) is invoked on dismiss / game-over / victory so
 // BackCoverView can persist the high score.
@@ -57,12 +57,6 @@ struct DrOBrienView: View {
                     .frame(height: layout.topBarHeight)
 
                     HStack(alignment: .top, spacing: 0) {
-                        // LEFT — chunky LCARS controls
-                        ControlStack(game: game)
-                            .frame(width: layout.controlWidth)
-                            .padding(.leading, 14)
-                            .padding(.trailing, 8)
-
                         // CENTER — board + chain bonus float
                         ZStack {
                             BoardView(
@@ -98,8 +92,8 @@ struct DrOBrienView: View {
                     }
                     .frame(maxHeight: .infinity)
 
-                    BottomBar(level: game.level)
-                        .frame(height: layout.bottomBarHeight)
+                    GamepadBar(game: game)
+                        .frame(height: layout.controllerHeight)
                 }
             }
 
@@ -291,19 +285,19 @@ private struct Layout {
     let size: CGSize
 
     var topBarHeight: CGFloat { 58 }
-    var bottomBarHeight: CGFloat { 28 }
-    var controlWidth: CGFloat {
-        // Snap to a comfortable LCARS column width
-        max(120, min(160, size.width * 0.16))
+    // On-screen gamepad strip across the bottom. Taller than the old
+    // decorative bar — it now holds the D-pad and rotate buttons.
+    var controllerHeight: CGFloat {
+        max(150, min(180, size.height * 0.24))
     }
     var infoWidth: CGFloat {
         max(150, min(200, size.width * 0.20))
     }
     var boardAreaWidth: CGFloat {
-        size.width - controlWidth - infoWidth - 44
+        size.width - infoWidth - 44
     }
     var boardAreaHeight: CGFloat {
-        size.height - topBarHeight - bottomBarHeight - 40
+        size.height - topBarHeight - controllerHeight - 40
     }
     var cellSize: CGFloat {
         let byHeight = boardAreaHeight / CGFloat(DrOBrienGame.rows)
@@ -396,49 +390,6 @@ private struct TopBar: View {
     }
 }
 
-// MARK: - Bottom Bar
-
-private struct BottomBar: View {
-    let level: Int
-
-    var body: some View {
-        HStack(spacing: 8) {
-            // Stripe
-            Capsule()
-                .fill(LCARS.teal)
-                .frame(width: 80, height: 14)
-
-            Text("PROTOCOL 11-05-08")
-                .font(.system(size: 9, weight: .medium, design: .rounded))
-                .tracking(3)
-                .foregroundColor(LCARS.teal.opacity(0.85))
-
-            Spacer()
-
-            Text("LEVEL \(String(format: "%02d", level))")
-                .font(.system(size: 10, weight: .heavy, design: .rounded))
-                .tracking(2)
-                .foregroundColor(LCARS.amber)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 4)
-                .background(Capsule().fill(LCARS.panel))
-
-            Spacer()
-
-            Text("CONSULT // CHIEF MEDICAL OFFICER")
-                .font(.system(size: 8, weight: .regular, design: .rounded))
-                .tracking(3)
-                .foregroundColor(LCARS.salmon.opacity(0.55))
-
-            Capsule()
-                .fill(LCARS.violet)
-                .frame(width: 60, height: 14)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 4)
-    }
-}
-
 // MARK: - LCARS Elbow Shape
 // Quarter-circle that joins the top bar to a side rail. Filled bar with a
 // rounded outer corner and a square-ish inside notch.
@@ -525,81 +476,243 @@ private struct LCARSElbow: Shape {
     }
 }
 
-// MARK: - Control Stack (left side)
+// MARK: - Gamepad Bar (bottom — 8-bit style controller)
+// Replaces the old cramped left-hand LCARS column. Laid out the way a
+// console emulator drops an on-screen pad over the play field: D-pad on
+// the left (left / right / soft-drop-down; up is inert — there is no
+// "up" in a pill-drop game), a Start/Select-style SLAM + PAUSE cluster
+// in the middle, and two round rotate buttons on the right.
 
-private struct ControlStack: View {
+private struct GamepadBar: View {
     @ObservedObject var game: DrOBrienGame
 
     var body: some View {
-        VStack(spacing: 6) {
-            // Move L/R pair
-            HStack(spacing: 6) {
-                LCARSButton(symbol: "chevron.left", color: LCARS.teal) {
-                    Haptic.light()
-                    game.moveLeft()
-                }
-                LCARSButton(symbol: "chevron.right", color: LCARS.teal) {
-                    Haptic.light()
-                    game.moveRight()
-                }
-            }
+        ZStack {
+            // Controller deck
+            RoundedRectangle(cornerRadius: 22)
+                .fill(LCARS.panel)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 22)
+                        .stroke(LCARS.amber.opacity(0.30), lineWidth: 1.5)
+                )
+                .padding(.horizontal, 14)
+                .padding(.bottom, 8)
 
-            // Rotate
-            LCARSButton(title: "ROTATE", symbol: "arrow.clockwise", color: LCARS.amber, wide: true) {
-                Haptic.light()
-                game.rotateClockwise()
-            }
+            HStack(spacing: 0) {
+                DPad(game: game)
+                    .padding(.leading, 44)
 
-            // Soft drop
-            LCARSButton(title: "DROP", symbol: "arrow.down", color: LCARS.violet, wide: true) {
-                Haptic.light()
-                game.softDrop()
-            }
+                Spacer(minLength: 12)
 
-            // Hard drop
-            LCARSButton(title: "SLAM", symbol: "arrow.down.to.line", color: LCARS.salmon, wide: true) {
+                centerCluster
+                    .frame(maxWidth: 190)
+
+                Spacer(minLength: 12)
+
+                RotateCluster(game: game)
+                    .padding(.trailing, 44)
+            }
+            .padding(.horizontal, 22)
+            .padding(.bottom, 8)
+        }
+    }
+
+    private var centerCluster: some View {
+        VStack(spacing: 10) {
+            PillPadButton(
+                title: "SLAM",
+                symbol: "arrow.down.to.line",
+                color: LCARS.salmon
+            ) {
                 Haptic.medium()
                 game.hardDrop()
             }
-
-            Spacer().frame(height: 6)
-
-            // Pause
-            LCARSButton(
+            PillPadButton(
                 title: game.phase == .paused ? "RESUME" : "PAUSE",
                 symbol: game.phase == .paused ? "play.fill" : "pause.fill",
-                color: LCARS.gold,
-                wide: true
+                color: LCARS.gold
             ) {
                 game.togglePause()
             }
-
-            Spacer()
-
-            // Tiny LCARS stripes for decoration
-            LCARSStripeStack()
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
         }
-        .padding(.top, 10)
     }
 }
 
-private struct LCARSStripeStack: View {
+// MARK: - D-Pad (left)
+
+private struct DPad: View {
+    @ObservedObject var game: DrOBrienGame
+
+    private let pad: CGFloat = 46
+    private let gap: CGFloat = 4
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            stripe(LCARS.amber, width: 92)
-            stripe(LCARS.teal, width: 70)
-            stripe(LCARS.violet, width: 110)
-            stripe(LCARS.salmon, width: 60)
-            stripe(LCARS.gold, width: 80)
+        VStack(spacing: gap) {
+            // Up — present for the familiar cross silhouette but inert.
+            dpadFace(symbol: "chevron.up", active: false)
+
+            HStack(spacing: gap) {
+                HoldRepeatButton {
+                    Haptic.light(); game.moveLeft()
+                } label: {
+                    dpadFace(symbol: "chevron.left", active: true)
+                }
+
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(LCARS.frame)
+                    .frame(width: pad, height: pad)
+
+                HoldRepeatButton {
+                    Haptic.light(); game.moveRight()
+                } label: {
+                    dpadFace(symbol: "chevron.right", active: true)
+                }
+            }
+
+            HoldRepeatButton {
+                Haptic.light(); game.softDrop()
+            } label: {
+                dpadFace(symbol: "chevron.down", active: true)
+            }
         }
     }
 
-    private func stripe(_ color: Color, width: CGFloat) -> some View {
-        Capsule()
-            .fill(color)
-            .frame(width: width, height: 8)
+    private func dpadFace(symbol: String, active: Bool) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(active ? LCARS.teal : LCARS.frame)
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .heavy))
+                .foregroundColor(active ? LCARS.ink : LCARS.dim.opacity(0.45))
+        }
+        .frame(width: pad, height: pad)
+    }
+}
+
+// MARK: - Rotate Cluster (right — A/B style)
+
+private struct RotateCluster: View {
+    @ObservedObject var game: DrOBrienGame
+
+    var body: some View {
+        ZStack {
+            // Counter-clockwise — lower-left (the "B" position)
+            RoundButton(symbol: "arrow.counterclockwise", color: LCARS.violet) {
+                Haptic.light(); game.rotateCounterClockwise()
+            }
+            .offset(x: -36, y: 26)
+
+            // Clockwise — upper-right (the "A" position)
+            RoundButton(symbol: "arrow.clockwise", color: LCARS.amber) {
+                Haptic.light(); game.rotateClockwise()
+            }
+            .offset(x: 36, y: -26)
+        }
+        .frame(width: 156, height: 132)
+    }
+}
+
+private struct RoundButton: View {
+    let symbol: String
+    let color: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Circle()
+                    .fill(color)
+                    .overlay(Circle().stroke(Color.white.opacity(0.18), lineWidth: 1))
+                Image(systemName: symbol)
+                    .font(.system(size: 24, weight: .heavy))
+                    .foregroundColor(LCARS.ink)
+            }
+            .frame(width: 66, height: 66)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Pill Pad Button (center, Start/Select-style)
+
+private struct PillPadButton: View {
+    let title: String
+    let symbol: String
+    let color: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .heavy))
+                Text(title)
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .tracking(2)
+            }
+            .foregroundColor(LCARS.ink)
+            .frame(maxWidth: .infinity)
+            .frame(height: 40)
+            .background(Capsule().fill(color))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Hold-to-Repeat Button
+// A press fires immediately, then auto-repeats while held — the classic
+// D-pad feel. Without it, sliding the pill across the board cost one tap
+// per cell, which is what made the old controls feel stiff. The repeat
+// timer is added in .common run-loop mode so it keeps firing while the
+// finger-down gesture is tracking.
+
+private struct HoldRepeatButton<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    @State private var timer: Timer? = nil
+    @State private var pressing = false
+
+    private let initialDelay: TimeInterval = 0.22
+    private let repeatInterval: TimeInterval = 0.07
+
+    var body: some View {
+        label()
+            .scaleEffect(pressing ? 0.92 : 1)
+            .animation(.easeOut(duration: 0.08), value: pressing)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { _ in
+                        guard !pressing else { return }
+                        pressing = true
+                        action()
+                        startRepeating()
+                    }
+                    .onEnded { _ in
+                        pressing = false
+                        stopRepeating()
+                    }
+            )
+            .onDisappear { stopRepeating() }
+    }
+
+    private func startRepeating() {
+        stopRepeating()
+        let delayTimer = Timer(timeInterval: initialDelay, repeats: false) { _ in
+            let repeater = Timer(timeInterval: repeatInterval, repeats: true) { _ in
+                action()
+            }
+            RunLoop.main.add(repeater, forMode: .common)
+            timer = repeater
+        }
+        RunLoop.main.add(delayTimer, forMode: .common)
+        timer = delayTimer
+    }
+
+    private func stopRepeating() {
+        timer?.invalidate()
+        timer = nil
     }
 }
 

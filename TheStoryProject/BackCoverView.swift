@@ -362,32 +362,64 @@ private struct ISBNView: View {
 struct SecretNoteView: View {
     let onClose: () -> Void
 
-    private let paper = Color(red: 0.97, green: 0.93, blue: 0.84)
-    private let ink   = Color(red: 0.13, green: 0.10, blue: 0.07)
+    private let paper     = Color(red: 0.97, green: 0.93, blue: 0.84)
+    private let paperDeep = Color(red: 0.88, green: 0.83, blue: 0.72)
+    private let ink       = Color(red: 0.13, green: 0.10, blue: 0.07)
+    private let inkFaint  = Color(red: 0.60, green: 0.50, blue: 0.38)
 
     var body: some View {
         ZStack {
             paper.ignoresSafeArea()
 
-            VStack(spacing: 28) {
+            VStack(spacing: 32) {
                 Text("a note")
                     .font(.system(size: 13, weight: .regular, design: .serif))
                     .tracking(4)
                     .foregroundColor(ink.opacity(0.45))
 
-                Text("[ the secret final note from Joshua lives here ]")
-                    .font(.system(size: 18, weight: .light, design: .serif))
-                    .italic()
-                    .foregroundColor(ink.opacity(0.6))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 60)
+                photo
+
+                VStack(spacing: 16) {
+                    Text("17 is amazing, I hope for 70 more.")
+                    Text("when ever this is over, we can be trees for awhile. I'll find you again.")
+                }
+                .font(.system(size: 18, weight: .regular, design: .serif))
+                .foregroundColor(ink.opacity(0.85))
+                .lineSpacing(7)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 56)
 
                 Button("close") { onClose() }
                     .font(.system(size: 12, weight: .regular, design: .serif))
                     .foregroundColor(ink.opacity(0.5))
-                    .padding(.top, 16)
+                    .padding(.top, 8)
             }
         }
+    }
+
+    private var photo: some View {
+        ZStack {
+            if UIImage(named: "HiddenBackCoverImage") != nil {
+                Image("HiddenBackCoverImage")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 320)
+            } else {
+                Rectangle()
+                    .fill(paperDeep)
+                    .frame(width: 320, height: 240)
+                    .overlay(
+                        Text("[ photo ]")
+                            .font(.system(size: 10, weight: .light, design: .serif))
+                            .foregroundColor(inkFaint)
+                    )
+            }
+        }
+        .padding(8)
+        .background(Color.white.opacity(0.92))
+        .overlay(Rectangle().strokeBorder(ink.opacity(0.10), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.22), radius: 6, x: 1, y: 4)
+        .rotationEffect(.degrees(-2))
     }
 }
 

@@ -24,20 +24,23 @@ struct OrientedContainer<Content: View>: View {
     var body: some View {
         GeometryReader { geo in
             let windowIsPortrait = geo.size.height > geo.size.width
-            let wantPortrait     = preferred == .portrait
+            let matched = windowIsPortrait == (preferred == .portrait)
+            let angle: Double = matched ? 0 : (preferred == .landscape ? 90 : -90)
 
-            if windowIsPortrait == wantPortrait {
-                // Window matches — render at its natural size.
-                content()
-                    .frame(width: geo.size.width, height: geo.size.height)
-            } else {
-                // Window is the wrong orientation — render at preferred
-                // dimensions and rotate 90° to fill.
-                content()
-                    .frame(width: geo.size.height, height: geo.size.width)
-                    .rotationEffect(.degrees(preferred == .landscape ? 90 : -90))
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
-            }
+            content()
+                .frame(
+                    width:  matched ? geo.size.width  : geo.size.height,
+                    height: matched ? geo.size.height : geo.size.width
+                )
+                .rotationEffect(.degrees(angle))
+                .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                // Re-orienting is a hard cut, never a tween. Without this the
+                // screen-change withAnimation in AppState (and device turns)
+                // animate the 90° software flip — a pointless spin, since the
+                // content doesn't actually change. The content keeps its own
+                // animations: those originate below this transaction, not
+                // inherited from above it.
+                .transaction { $0.animation = nil }
         }
     }
 }
