@@ -132,11 +132,11 @@ struct Story {
             choices: [
                 StoryChoice(
                     text: "The way she talked.",
-                    response: "Like she wasn't performing for anyone. Like she'd already decided you were safe. You weren't used to that."
+                    response: "Like she wasn't performing for anyone. Like she'd already decided he was safe. He wasn't used to that."
                 ),
                 StoryChoice(
-                    text: "You didn't want the cigarette to end.",
-                    response: "Just a porch. Just a night. Just two people standing closer than strangers needed to. You knew you'd remember it."
+                    text: "He didn't want the cigarette to end.",
+                    response: "Just a porch. Just a night. Just two people standing closer than strangers needed to. He knew he'd remember it."
                 )
             ],
             theme: .warmAmber
@@ -295,11 +295,11 @@ struct Story {
             id: 9,
             narratorTag: "HER BOY",
             title: "The First House",
-            prose: "Elise bought their first house. He signed where she pointed, thought bubble of numbers he didn't have, watching her light up across the table. He was excited and humbled and terrified. A welfare kid doesn't picture himself at a closing. She handed him a life he couldn't have bought himself.",
+            prose: "Elise bought their first house. By herself. He didn't have a dime to put down and couldn't have if he'd tried — broke, bad with money, not even her husband yet. She did the legwork. She made the down payment from her own savings. She signed alone. The deed was in her name only. She handed him a set of keys and a life he hadn't earned.",
             choices: [
                 StoryChoice(
                     text: "What it meant.",
-                    response: "Stability. He'd never had it. Not for a single year of his childhood. She put his name on a deed before he'd earned it, and trusted he'd grow into it. He's been trying to repay that since."
+                    response: "Stability. He'd never had it. Not for a single year of his childhood. She bought him a place to stand before he could stand on his own. He's been trying to repay that ever since."
                 ),
                 StoryChoice(
                     text: "The promise he made.",

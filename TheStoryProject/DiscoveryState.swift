@@ -186,7 +186,8 @@ struct Fragments {
             body: "There was plenty of room.",
             nodeId: 3,
             hint: "a hidden photo",
-            type: .photo
+            type: .photo,
+            imageName: "HallwayPhoto"
         ),
 
         // ─── NODE 4: SHIKI ───
@@ -232,7 +233,8 @@ struct Fragments {
             body: "This is where she surprised me.",
             nodeId: 5,
             hint: "a hidden photo",
-            type: .photo
+            type: .photo,
+            imageName: "ConversationPhoto"
         ),
 
         // ─── NODE 6: THE NEIGHBOR ───
@@ -313,10 +315,19 @@ struct Fragments {
         MemoryFragment(
             id: "firsthouse_thought",
             title: "What I Was Thinking",
-            body: "I was a welfare kid signing a deed. I didn't know how to picture myself here. She saw someone I hadn't met yet and put his name next to hers. I'm still catching up to that guy.",
+            body: "I didn't sign anything. I had nothing to sign with. Welfare kid, broke, bad with money — and she walked into a closing alone and bought us a life. I'm still catching up to the guy she imagined living in it.",
             nodeId: 9,
             hint: "his thought",
             type: .thought
+        ),
+        MemoryFragment(
+            id: "firsthouse_photo",
+            title: "Closing Day",
+            body: "Her name. Her down payment. Her keys.",
+            nodeId: 9,
+            hint: "a hidden photo",
+            type: .photo,
+            imageName: "FirstHousePhoto"
         ),
         // ─── NODE 10: THE PRINCESS ───
 
@@ -334,7 +345,8 @@ struct Fragments {
             body: "Some kid we'd never met. He just said it.",
             nodeId: 10,
             hint: "a hidden photo",
-            type: .photo
+            type: .photo,
+            imageName: "PrincessPhoto"
         ),
         MemoryFragment(
             id: "princess_dress",
@@ -360,7 +372,8 @@ struct Fragments {
             body: "Again.",
             nodeId: 11,
             hint: "a hidden photo",
-            type: .photo
+            type: .photo,
+            imageName: "HardChapterPhoto"
         ),
         MemoryFragment(
             id: "hard_month6",
@@ -488,7 +501,8 @@ struct Fragments {
             body: "Still walking.",
             nodeId: 15,
             hint: "a hidden photo",
-            type: .photo
+            type: .photo,
+            imageName: "EndingPhoto"
         ),
     ]
 
