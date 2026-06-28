@@ -334,7 +334,7 @@ struct Fragments {
         MemoryFragment(
             id: "princess_thought",
             title: "What I Was Thinking",
-            body: "I wasn't nervous about marrying her. That was the easiest thing I've ever done. I was terrified of the crowd. Every single person looking at me. She made it look effortless. I was barely breathing.",
+            body: "Marrying her was the easiest decision of my life. The crowd was the hard part.",
             nodeId: 10,
             hint: "his thought",
             type: .thought
@@ -361,7 +361,7 @@ struct Fragments {
         MemoryFragment(
             id: "hard_thought",
             title: "What I Was Thinking",
-            body: "I knew. If this didn't work — if we never had kids — we weren't going to make it. Not because we didn't love each other. Because the grief would have eaten us alive. I never said that. I just kept showing up.",
+            body: "If this didn't work, the grief would have eaten us alive. I never said that out loud. I just kept showing up.",
             nodeId: 11,
             hint: "his thought",
             type: .thought
@@ -378,7 +378,7 @@ struct Fragments {
         MemoryFragment(
             id: "hard_month6",
             title: "Month Six",
-            body: "Sixth month. Last try before we had to do something else. I was hostile to every doctor. I was angry all the time. It consumed everything. And then it worked. And I didn't believe it at first.",
+            body: "Hostile to every doctor. Angry all the time. The sixth try was the last one.",
             nodeId: 11,
             hint: "the calendar",
             type: .thought
@@ -406,7 +406,7 @@ struct Fragments {
         MemoryFragment(
             id: "kids_miles_thought",
             title: "What I Was Thinking — Miles",
-            body: "We decided to try again. I was ready for another year and a half. It took two months. I thought I had more time to enjoy this.",
+            body: "Eighteen months of trying for Audrey. Two months for Miles. I'd been looking forward to the trying.",
             nodeId: 12,
             hint: "Miles's side",
             type: .thought
